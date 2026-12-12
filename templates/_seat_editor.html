@@ -1,0 +1,19 @@
+{# Shared seat list editor. Expects `seats` (list of dicts with kod/nama/qid, may be empty). #}
+<h3>Kerusi Dipertandingkan</h3>
+<label>Import senarai kerusi (satu baris setiap kerusi, format <code>Kod;Nama;QID;</code>)
+  <textarea name="seat_import" id="seat-import" rows="5" placeholder="N01;Opar;Q142462662;&#10;N02;Tasik Biru;Q142462663;"></textarea>
+</label>
+<button type="button" class="btn btn-ghost" id="import-seats">Import ke dalam senarai di bawah</button>
+<p class="hint" id="import-msg">Import adalah pilihan &mdash; anda boleh menggunakan kotak import sahaja, atau senarai di bawah, atau kedua-duanya.</p>
+
+<div id="seat-rows">
+  {% for s in seats %}
+  <div class="seat-row">
+    <input type="text" name="seat_kod" placeholder="Kod" value="{{ s.kod }}">
+    <input type="text" name="seat_nama" placeholder="Nama kawasan" value="{{ s.nama }}">
+    <input type="text" name="seat_qid" placeholder="QID" value="{{ s.qid }}">
+    <button type="button" class="btn btn-ghost remove-seat" title="Buang kerusi ini">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+<button type="button" class="btn btn-ghost" id="add-seat-row">+ Tambah kerusi</button>

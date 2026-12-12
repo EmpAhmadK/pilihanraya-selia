@@ -4,6 +4,7 @@
 
 <p><a class="btn btn-ghost" href="{{ url_for('index') }}">&larr; Kembali ke menu utama</a></p>
 <h1>{{ election.name }}</h1>
+{% if is_admin %}<p><a class="btn btn-ghost" href="{{ url_for('edit_election', eqid=election.qid) }}">Sunting pilihan raya</a></p>{% endif %}
 
 <section class="main-info">
   <h2>Maklumat Am</h2>

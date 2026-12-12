@@ -208,3 +208,10 @@ input[type=text], input[type=number], textarea {
 
 textarea { font-family: inherit; resize: vertical; margin-bottom: 0.5rem; }
 code { background: var(--bg-elevated); padding: 0 0.3rem; border-radius: 4px; }
+
+.election-item { display: flex; gap: 0.5rem; align-items: stretch; }
+.election-item .election-card { flex: 1; }
+.election-item .btn { display: flex; align-items: center; }
+.seat-row .remove-seat { flex: 0 0 auto; padding: 0.4rem 0.8rem; }
+.btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: rgba(255, 106, 106, 0.12); }

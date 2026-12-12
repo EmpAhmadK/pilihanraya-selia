@@ -128,11 +128,8 @@ def parse_seat_list(text):
     return seats
 
 
-@app.route("/elections/new", methods=["POST"])
-@auth.admin_required
-def new_election():
-    name = request.form.get("name", "").strip()
-    qid = request.form.get("qid", "").strip()
+def _seats_from_form():
+    """Collect seats from the row inputs plus any pasted import list, skipping blanks and duplicates."""
     kods = request.form.getlist("seat_kod")
     namas = request.form.getlist("seat_nama")
     qids = request.form.getlist("seat_qid")
@@ -140,10 +137,55 @@ def new_election():
     for k, n, q in zip(kods, namas, qids):
         if k.strip() and q.strip():
             seats.append({"kod": k.strip(), "nama": n.strip(), "qid": q.strip()})
-    # Fallback for a pasted list that was not turned into rows by the page's JS.
     seats += parse_seat_list(request.form.get("seat_import", ""))
+    unique, seen = [], set()
+    for s in seats:
+        if s["qid"] not in seen:
+            seen.add(s["qid"])
+            unique.append(s)
+    return unique
+
+
+@app.route("/elections/new", methods=["POST"])
+@auth.admin_required
+def new_election():
+    name = request.form.get("name", "").strip()
+    qid = request.form.get("qid", "").strip()
     if name and qid:
-        storage.save_election(qid, name, seats)
+        storage.save_election(qid, name, _seats_from_form())
+    return redirect(url_for("index"))
+
+
+@app.route("/election/<eqid>/edit", methods=["GET", "POST"])
+@auth.admin_required
+def edit_election(eqid):
+    election = storage.get_election(eqid)
+    if not election:
+        return "Pilihan raya tidak dijumpai.", 404
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        new_qid = request.form.get("qid", "").strip() or eqid
+        seats = _seats_from_form()
+        if not name:
+            error = "Nama pilihan raya diperlukan."
+        elif new_qid != eqid and storage.get_election(new_qid):
+            error = "Sudah ada pilihan raya dengan QID " + new_qid + "."
+        else:
+            if new_qid != eqid:
+                storage.delete_election(eqid)
+            storage.save_election(new_qid, name, seats)
+            return redirect(url_for("index"))
+        election = {"name": name, "qid": eqid, "seats": seats}
+        return render_template("edit_election.html", election=election, error=error)
+
+    return render_template("edit_election.html", election=election, error=None)
+
+
+@app.route("/election/<eqid>/delete", methods=["POST"])
+@auth.admin_required
+def delete_election(eqid):
+    storage.delete_election(eqid)
     return redirect(url_for("index"))
 
 

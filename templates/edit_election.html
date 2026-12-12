@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sunting {{ election.name }}{% endblock %}
+{% block content %}
+
+<p><a class="btn btn-ghost" href="{{ url_for('index') }}">&larr; Kembali ke menu utama</a></p>
+<h1>Sunting Pilihan Raya</h1>
+
+{% if error %}<p class="hint warn">{{ error }}</p>{% endif %}
+
+<form method="post" action="{{ url_for('edit_election', eqid=election.qid) }}">
+  <label>Nama pilihan raya
+    <input type="text" name="name" value="{{ election.name }}" required>
+  </label>
+  <label>Item Wikidata pilihan raya (QID)
+    <input type="text" name="qid" value="{{ election.qid }}" required>
+  </label>
+
+  {% with seats=election.seats %}{% include "_seat_editor.html" %}{% endwith %}
+
+  <br><br>
+  <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+  <a class="btn btn-ghost" href="{{ url_for('index') }}">Batal</a>
+</form>
+
+<hr>
+<h2>Padam Pilihan Raya</h2>
+<p class="hint">Ini hanya memadam konfigurasi dalam alat ini. Data di Wikidata tidak terjejas.</p>
+<form method="post" action="{{ url_for('delete_election', eqid=election.qid) }}"
+      onsubmit="return confirm('Padam pilihan raya ini daripada alat? Data di Wikidata tidak akan dipadam.');">
+  <button type="submit" class="btn btn-danger">Padam Pilihan Raya</button>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='seats.js') }}"></script>
+{% endblock %}
