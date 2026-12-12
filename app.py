@@ -39,6 +39,12 @@ PARTY_COLOR_OVERRIDES = {
     "Q4925703": "#D446B7",
     "Q86890510": "#1759a0",
     "Q26871088": "#B1494E",
+    "Q1185837": "#D7282F",
+    "Q54929147": "#800000",
+    "Q24472143": "#1D5FE7",
+    "Q55629127": "#000",
+    "Q109678369": "#6A1B9A",
+    "Q111525912": "#FF0",
 }
 
 # Party logo files, served from /aset/<filename>. Filenames must match
@@ -54,6 +60,12 @@ PARTY_LOGOS = {
     "Q55394519": "l-sama.svg",
     "Q65068759": "l-putr.svg",
     "Q327591": "l-bebas.SVG",
+    "Q1185837": "l-dap.svg",
+    "Q54929147": "l-gps.svg",
+    "Q24472143": "l-pbds.svg",
+    "Q55629127": "l-pbk.svg",
+    "Q109678369": "l-pbm.svg",
+    "Q111525912": "l-asp.svg",
 }
 
 # Colour used when there is no single leading candidate (no votes recorded
