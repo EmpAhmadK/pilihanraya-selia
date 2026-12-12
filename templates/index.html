@@ -33,6 +33,12 @@
   </label>
 
   <h3>Kerusi Dipertandingkan</h3>
+  <label>Import senarai kerusi (satu baris setiap kerusi, format <code>Kod;Nama;QID;</code>)
+    <textarea name="seat_import" id="seat-import" rows="5" placeholder="N01;Opar;Q142462662;&#10;N02;Tasik Biru;Q142462663;"></textarea>
+  </label>
+  <button type="button" class="btn btn-ghost" id="import-seats">Import ke dalam senarai di bawah</button>
+  <p class="hint" id="import-msg"></p>
+
   <div id="seat-rows">
     <div class="seat-row">
       <input type="text" name="seat_kod" placeholder="Kod (cth. N01)" required>
@@ -53,6 +59,41 @@
 
 {% block scripts %}
 <script>
+function addSeatRow(kod, nama, qid) {
+  const container = document.getElementById('seat-rows');
+  const row = document.createElement('div');
+  row.className = 'seat-row';
+  row.innerHTML = `
+    <input type="text" name="seat_kod" placeholder="Kod" required>
+    <input type="text" name="seat_nama" placeholder="Nama kawasan" required>
+    <input type="text" name="seat_qid" placeholder="QID" required>`;
+  const inputs = row.querySelectorAll('input');
+  inputs[0].value = kod; inputs[1].value = nama; inputs[2].value = qid;
+  container.appendChild(row);
+}
+
+document.getElementById('import-seats') && document.getElementById('import-seats').addEventListener('click', function () {
+  const box = document.getElementById('seat-import');
+  const container = document.getElementById('seat-rows');
+  let count = 0;
+  box.value.split(/\r?\n/).forEach(function (line) {
+    const p = line.split(';').map(function (x) { return x.trim(); });
+    if (p.length >= 3 && p[0] && p[2]) {
+      // drop untouched empty rows first, so the list isn't padded with blanks
+      container.querySelectorAll('.seat-row').forEach(function (r) {
+        const v = Array.from(r.querySelectorAll('input')).map(function (i) { return i.value.trim(); });
+        if (!v[0] && !v[1] && !v[2]) r.remove();
+      });
+      addSeatRow(p[0], p[1], p[2]);
+      count++;
+    }
+  });
+  box.value = '';
+  document.getElementById('import-msg').textContent =
+    count ? count + ' kerusi diimport. Semak senarai di bawah sebelum menyimpan.'
+          : 'Tiada baris sah dijumpai. Gunakan format Kod;Nama;QID;';
+});
+
 document.getElementById('add-seat-row') && document.getElementById('add-seat-row').addEventListener('click', function () {
   const container = document.getElementById('seat-rows');
   const row = document.createElement('div');

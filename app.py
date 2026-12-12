@@ -42,9 +42,9 @@ PARTY_COLOR_OVERRIDES = {
     "Q1185837": "#D7282F",
     "Q54929147": "#800000",
     "Q24472143": "#1D5FE7",
-    "Q55629127": "#000",
+    "Q55629127": "#000000",
     "Q109678369": "#6A1B9A",
-    "Q111525912": "#FF0",
+    "Q111525912": "#FFFF00",
 }
 
 # Party logo files, served from /aset/<filename>. Filenames must match
@@ -118,6 +118,16 @@ def index():
     )
 
 
+def parse_seat_list(text):
+    """Parse lines like 'N01;Opar;Q142462662;' into seat dicts (trailing ';' optional)."""
+    seats = []
+    for line in (text or "").splitlines():
+        parts = [p.strip() for p in line.strip().split(";")]
+        if len(parts) >= 3 and parts[0] and parts[2]:
+            seats.append({"kod": parts[0], "nama": parts[1], "qid": parts[2]})
+    return seats
+
+
 @app.route("/elections/new", methods=["POST"])
 @auth.admin_required
 def new_election():
@@ -130,6 +140,8 @@ def new_election():
     for k, n, q in zip(kods, namas, qids):
         if k.strip() and q.strip():
             seats.append({"kod": k.strip(), "nama": n.strip(), "qid": q.strip()})
+    # Fallback for a pasted list that was not turned into rows by the page's JS.
+    seats += parse_seat_list(request.form.get("seat_import", ""))
     if name and qid:
         storage.save_election(qid, name, seats)
     return redirect(url_for("index"))
